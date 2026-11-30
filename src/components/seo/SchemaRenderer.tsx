@@ -16,9 +16,12 @@ export default function SchemaRenderer() {
     const controller = new AbortController()
     let cancelled = false
 
-    // Clear the previous route's schema immediately and keep homepage schema server-rendered.
+    // Clear the previous route's schema immediately. Homepage and dynamic service
+    // pages render their schema on the server so it is present in initial HTML.
     setSchemaState(null)
-    if (pathname === '/') {
+    const hasServerRenderedSchema = pathname === '/'
+      || (pathname.startsWith('/services/') && pathname !== '/services/gcc')
+    if (hasServerRenderedSchema) {
       return () => controller.abort()
     }
 

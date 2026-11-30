@@ -16,31 +16,64 @@ import {
 
 import { useSEO } from "@/hooks/useSEO";
 
-const ServiceDetail = ({ id }: { id: string }) => {
+export type ServiceData = Record<string, any>;
+
+type ServiceDetailProps = {
+    id: string;
+    initialService?: ServiceData | null;
+};
+
+const ServiceDetail = ({ id, initialService = null }: ServiceDetailProps) => {
     useSEO("service", id);
-    const [service, setService] = useState<any>(null);
-    const [loading, setLoading] = useState(true);
+    const [clientService, setClientService] = useState<ServiceData | null>(null);
+    const [loading, setLoading] = useState(!initialService);
     const [error, setError] = useState(false);
+    const service = initialService || clientService;
 
     useEffect(() => {
+        if (initialService) {
+            setClientService(null);
+            setLoading(false);
+            setError(false);
+            return;
+        }
+
+        const controller = new AbortController();
+
         const fetchService = async () => {
+            setLoading(true);
+            setError(false);
+
             try {
                 const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || "";
-                const response = await fetch(`${apiBase}/services/${id}`);
+                const response = await fetch(`${apiBase}/services/${id}`, {
+                    signal: controller.signal,
+                });
                 if (response.ok) {
                     const data = await response.json();
-                    setService(data);
+                    if (data) {
+                        setClientService(data);
+                    } else {
+                        setError(true);
+                    }
                 } else {
                     setError(true);
                 }
             } catch (err) {
-                setError(true);
+                if (!(err instanceof DOMException && err.name === "AbortError")) {
+                    setError(true);
+                }
             } finally {
-                setLoading(false);
+                if (!controller.signal.aborted) {
+                    setLoading(false);
+                }
             }
         };
+
         if (id) fetchService();
-    }, [id]);
+
+        return () => controller.abort();
+    }, [id, initialService]);
 
     if (loading) {
         return (
