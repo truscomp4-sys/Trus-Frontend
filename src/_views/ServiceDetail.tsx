@@ -14,8 +14,6 @@ import {
     AccordionTrigger,
 } from "@/components/ui/accordion";
 
-import { useSEO } from "@/hooks/useSEO";
-
 export type ServiceData = Record<string, any>;
 
 type ServiceDetailProps = {
@@ -24,7 +22,6 @@ type ServiceDetailProps = {
 };
 
 const ServiceDetail = ({ id, initialService = null }: ServiceDetailProps) => {
-    useSEO("service", id);
     const [clientService, setClientService] = useState<ServiceData | null>(null);
     const [loading, setLoading] = useState(!initialService);
     const [error, setError] = useState(false);

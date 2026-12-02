@@ -3,6 +3,14 @@ import type { MetadataRoute } from 'next'
 const BASE_URL = 'https://www.truscomp.com'
 const API = process.env.NEXT_PUBLIC_API_BASE_URL
 
+const SERVICE_SLUG_MIGRATIONS: Record<string, string> = {
+  'end-to-end-labor-law-compliance-management': 'end-to-end-labour-law-compliance-management',
+}
+
+function getCanonicalServiceSlug(slug: string): string {
+  return SERVICE_SLUG_MIGRATIONS[slug] || slug
+}
+
 async function fetchWithTimeout(url: string, options: RequestInit = {}, timeout = 8000) {
   const controller = new AbortController()
   const id = setTimeout(() => controller.abort(), timeout)
@@ -54,8 +62,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const json = await servicesRes.value.json()
       const list = json.data ?? json
       for (const s of Array.isArray(list) ? list : []) {
+        const slug = getCanonicalServiceSlug(String(s.slug ?? s.id))
         dynamicRoutes.push({
-          url: `${BASE_URL}/services/${s.slug ?? s.id}`,
+          url: `${BASE_URL}/services/${slug}`,
           lastModified: s.updated_at ? new Date(s.updated_at) : new Date(),
           priority: 0.7,
           changeFrequency: 'monthly',
