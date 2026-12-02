@@ -25,7 +25,7 @@ const SERVICE_PRESENTATION = [
         match: /labour law/i,
         fallbackTitle: "Labour Law Compliance",
         fallbackDescription: "Expert-led solutions tailored for businesses leveraging automation.",
-        href: "/services/end-to-end-labour-law-compliance-management",
+        href: "/services/end-to-end-labor-law-compliance-management",
         image: "/images/services/labour-law.webp",
         icon: Scale,
     },

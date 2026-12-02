@@ -25,7 +25,7 @@ const Footer = () => {
   ];
 
   const complianceServices = [
-    { name: "Labour Law Compliance", path: "/services/end-to-end-labour-law-compliance-management" },
+    { name: "Labour Law Compliance", path: "/services/end-to-end-labor-law-compliance-management" },
     { name: "Payroll Compliance", path: "/services/payroll-compliance" },
     { name: "Vendor Compliance", path: "/services/vendor-audit" },
     { name: "Factory Compliance", path: "/services/factory-compliance-solutions" },

@@ -5,11 +5,6 @@ import ServiceDetail, { type ServiceData } from '@/_views/ServiceDetail'
 import JsonLd from '@/components/JsonLd'
 
 const REVALIDATE_SECONDS = 3600
-const SITE_URL = 'https://www.truscomp.com'
-
-const SERVICE_SLUG_ALIASES: Record<string, string> = {
-  'end-to-end-labour-law-compliance-management': 'end-to-end-labor-law-compliance-management',
-}
 
 type ServiceResult =
   | { status: 'ok'; data: ServiceData }
@@ -20,45 +15,10 @@ type JsonLdData = Record<string, unknown>
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params
-  const metadata = await fetchSEOMeta('service', id)
-  const fallbackId = getAliasedServiceId(id)
-
-  if (!fallbackId) return metadata
-
-  const resolvedMetadata = metadata.title
-    ? metadata
-    : await fetchSEOMeta('service', fallbackId)
-
-  return withAliasedCanonical(resolvedMetadata, id)
+  return fetchSEOMeta('service', id)
 }
 
-function getAliasedServiceId(id: string): string | undefined {
-  return SERVICE_SLUG_ALIASES[id]
-}
-
-function getServiceUrl(id: string): string {
-  return `${SITE_URL}/services/${id}`
-}
-
-function withAliasedCanonical(metadata: Metadata, id: string): Metadata {
-  const url = getServiceUrl(id)
-
-  return {
-    ...metadata,
-    alternates: {
-      ...(metadata.alternates || {}),
-      canonical: url,
-    },
-    ...(metadata.openGraph && {
-      openGraph: {
-        ...metadata.openGraph,
-        url,
-      },
-    }),
-  }
-}
-
-async function fetchServiceById(id: string): Promise<ServiceResult> {
+async function getService(id: string): Promise<ServiceResult> {
   const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || ''
 
   try {
@@ -78,15 +38,6 @@ async function fetchServiceById(id: string): Promise<ServiceResult> {
   } catch {
     return { status: 'unavailable' }
   }
-}
-
-async function getService(id: string): Promise<ServiceResult> {
-  const serviceResult = await fetchServiceById(id)
-  const fallbackId = getAliasedServiceId(id)
-
-  return serviceResult.status === 'not-found' && fallbackId
-    ? fetchServiceById(fallbackId)
-    : serviceResult
 }
 
 function normaliseSchemaJson(value: unknown): JsonLdData | null {
@@ -110,30 +61,7 @@ function normaliseSchemaJson(value: unknown): JsonLdData | null {
   return schema && typeof schema === 'object' ? schema as JsonLdData : null
 }
 
-function rewriteSchemaUrls(value: unknown, sourceId: string, targetId: string): unknown {
-  const sourceUrl = getServiceUrl(sourceId)
-  const targetUrl = getServiceUrl(targetId)
-
-  if (typeof value === 'string') {
-    return value.startsWith(sourceUrl)
-      ? `${targetUrl}${value.slice(sourceUrl.length)}`
-      : value
-  }
-
-  if (Array.isArray(value)) {
-    return value.map((item) => rewriteSchemaUrls(item, sourceId, targetId))
-  }
-
-  if (value && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, rewriteSchemaUrls(item, sourceId, targetId)]),
-    )
-  }
-
-  return value
-}
-
-async function fetchManagedServiceSchema(id: string): Promise<JsonLdData | null> {
+async function getManagedServiceSchema(id: string): Promise<JsonLdData | null> {
   const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL || ''
 
   try {
@@ -151,19 +79,6 @@ async function fetchManagedServiceSchema(id: string): Promise<JsonLdData | null>
   } catch {
     return null
   }
-}
-
-async function getManagedServiceSchema(id: string): Promise<JsonLdData | null> {
-  const schema = await fetchManagedServiceSchema(id)
-  if (schema) return schema
-
-  const fallbackId = getAliasedServiceId(id)
-  if (!fallbackId) return null
-
-  const fallbackSchema = await fetchManagedServiceSchema(fallbackId)
-  return fallbackSchema
-    ? rewriteSchemaUrls(fallbackSchema, fallbackId, id) as JsonLdData
-    : null
 }
 
 function hasSchemaType(value: unknown, expectedType: string): boolean {
@@ -189,7 +104,7 @@ function plainText(value: unknown): string {
 }
 
 function createServiceSchema(service: ServiceData, id: string): JsonLdData {
-  const url = getServiceUrl(id)
+  const url = `https://www.truscomp.com/services/${id}`
   const description = plainText(service.short_overview || service.overview || service.long_overview)
   const serviceType = service.service_type || service.serviceType || service.title || service.category
 
