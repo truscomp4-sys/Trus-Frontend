@@ -36,6 +36,7 @@ export async function fetchSEOMeta(pageType: string, referenceId?: string): Prom
       openGraph: {
         title: data.og_title || data.meta_title,
         description: data.og_description || data.meta_description,
+        ...(data.canonical_url && { url: data.canonical_url }),
         ...(data.og_image && { images: [{ url: data.og_image }] }),
       },
       twitter: {

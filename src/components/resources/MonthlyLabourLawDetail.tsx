@@ -17,8 +17,6 @@ import {
 } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-import { useSEO } from "@/hooks/useSEO";
-
 interface LabourLawUpdate {
     id: number;
     title: string;
@@ -37,8 +35,6 @@ interface LabourLawUpdate {
 const MonthlyLabourLawDetail = ({ id }: { id: string }) => {
     // Extract numeric ID from the labour-{id} format or use as is
     const numericId = id?.startsWith('labour-') ? id.replace('labour-', '') : id;
-
-    useSEO("labour_law_update", numericId);
 
     const router = useRouter();
     const [resource, setResource] = useState<LabourLawUpdate | null>(null);
