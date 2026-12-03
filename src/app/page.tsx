@@ -2,9 +2,32 @@ import type { Metadata } from 'next'
 import { fetchSEOMeta } from '@/lib/seo'
 import Index from '@/_views/Index'
 import JsonLd from '@/components/JsonLd'
+import type { HomeFaq } from '@/components/home/FAQSection'
+
+const API = process.env.NEXT_PUBLIC_API_BASE_URL || ''
+const REVALIDATE_SECONDS = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
   return fetchSEOMeta('home')
+}
+
+async function getHomeFaqs(): Promise<HomeFaq[] | null> {
+  if (!API) return null
+
+  try {
+    const res = await fetch(`${API}/settings/home_faqs`, {
+      next: { revalidate: REVALIDATE_SECONDS },
+    })
+    if (!res.ok) return null
+
+    const data = await res.json()
+    const value = data?.value
+    const faqs = Array.isArray(value?.faqs) ? value.faqs : Array.isArray(value) ? value : null
+
+    return faqs?.length ? faqs : null
+  } catch {
+    return null
+  }
 }
 
 const homepageSchema = {
@@ -52,11 +75,13 @@ const homepageSchema = {
   ],
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const initialFaqs = await getHomeFaqs()
+
   return (
     <>
       <JsonLd data={homepageSchema} />
-      <Index />
+      <Index initialFaqs={initialFaqs} />
     </>
   )
 }
