@@ -304,7 +304,11 @@ const FAQSection = ({ faqs }: any) => {
                         <AccordionTrigger className="text-lg font-bold hover:no-underline py-6 text-left">
                             {faq.question}
                         </AccordionTrigger>
-                        <AccordionContent className="text-muted-foreground pb-6 leading-relaxed">
+                        <AccordionContent
+                            forceMount
+                            outerClassName="data-[state=closed]:h-0 data-[state=closed]:invisible data-[state=closed]:pointer-events-none"
+                            className="text-muted-foreground pb-6 leading-relaxed"
+                        >
                             <div className="prose prose-sm max-w-none dark:prose-invert break-words" dangerouslySetInnerHTML={{ 
                                 __html: (faq.answer || "")
                                     .replace(/[\u00a0]/g, ' ')
